@@ -1,0 +1,87 @@
+name: Terraform CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize Terraform
+        run: terraform init -input=false
+
+      - name: Validate Terraform
+        run: terraform validate
+
+      - name: Create test Kubernetes cluster
+        run: |
+          mkdir -p "$HOME/.kube"
+
+          kind create cluster \
+            --name terraform-ci \
+            --kubeconfig "$HOME/.kube/config" \
+            --wait 120s
+
+          kubectl get nodes
+
+      - name: Generate Terraform plan
+        run: |
+          terraform plan \
+            -input=false \
+            -no-color \
+            -out="$RUNNER_TEMP/tfplan"
+
+      - name: Apply to test cluster
+        run: |
+          terraform apply \
+            -input=false \
+            -no-color \
+            "$RUNNER_TEMP/tfplan"
+
+      - name: Verify provisioned resources
+        run: |
+          kubectl get namespaces -l managed-by=terraform
+          kubectl get resourcequota -A
+          kubectl get limitrange -A
+          kubectl get networkpolicies -A
+
+          terraform state list
+          terraform output
+
+      - name: Verify no configuration drift
+        run: |
+          terraform plan \
+            -input=false \
+            -no-color \
+            -detailed-exitcode
+
+      - name: Cleanup test cluster
+        if: always()
+        run: kind delete cluster --name terraform-ci
