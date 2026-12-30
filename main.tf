@@ -1,11 +1,8 @@
-resource "kubernetes_namespace_v1" "payments" {
-  metadata {
-    name = "payments-dev"
+module "namespace" {
+  source = "./modules/namespace"
 
-    labels = {
-      team        = "payments"
-      environment = "dev"
-      managed-by  = "terraform"
-    }
-  }
+  for_each = var.teams
+
+  team        = each.key
+  environment = each.value.environment
 }
