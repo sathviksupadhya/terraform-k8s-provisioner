@@ -44,3 +44,6 @@ terraform.rc
 # planout
 # Non-sensitive team configuration
 !terraform.tfvars
+
+# Approved environment inventory
+!/terraform.tfvars.json

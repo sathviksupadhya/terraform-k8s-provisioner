@@ -1,0 +1,80 @@
+name: Process Environment Request
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Environment request number
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: write
+
+concurrency:
+  group: environment-request-processing
+  cancel-in-progress: false
+
+jobs:
+  process-request:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Fetch environment request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: |
+          if [[ ! "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid request number"
+            exit 1
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" \
+            > "$RUNNER_TEMP/request.json"
+
+      - name: Validate and process request
+        run: |
+          python3 scripts/process_request.py \
+            "$RUNNER_TEMP/request.json"
+
+      - name: Review generated configuration
+        run: git diff -- terraform.tfvars.json
+
+      - name: Create pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: |
+          BRANCH="request/environment-$ISSUE_NUMBER"
+
+          EXISTING=$(git ls-remote --heads origin "refs/heads/$BRANCH")
+
+          if [[ -n "$EXISTING" ]]; then
+            echo "Request branch already exists"
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git switch -c "$BRANCH"
+
+          git add terraform.tfvars.json
+
+          git commit -m "Process environment request #$ISSUE_NUMBER"
+
+          git push origin "$BRANCH"
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "Provision environment from request #$ISSUE_NUMBER" \
+            --body "Refs #$ISSUE_NUMBER. Review the requested environment before provisioning."
