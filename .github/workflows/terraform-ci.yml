@@ -85,6 +85,9 @@ jobs:
           kubectl get daemonsets -n kube-system
           python3 tests/test_network.py
 
+      - name: Run Terraform lifecycle tests
+        run: python3 tests/test_lifecycle.py
+
       - name: Verify no configuration drift
         run: |
           terraform plan \
