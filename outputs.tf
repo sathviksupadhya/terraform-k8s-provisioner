@@ -1,8 +1,8 @@
 output "namespaces" {
-  description = "Provisioned team namespaces"
+  description = "Provisioned Kubernetes environments"
 
   value = {
-    for team, namespace in module.namespace :
-    team => namespace.namespace_name
+    for name, namespace in module.namespace :
+    name => namespace.namespace_name
   }
 }

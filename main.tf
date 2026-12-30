@@ -1,8 +1,8 @@
 module "namespace" {
   source = "./modules/namespace"
 
-  for_each = var.teams
+  for_each = var.environments
 
-  team        = each.key
+  team        = each.value.team
   environment = each.value.environment
 }

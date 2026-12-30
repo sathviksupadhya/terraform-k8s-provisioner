@@ -1,13 +1,6 @@
-teams = {
-  payments = {
-    environment = "dev"
-  }
-
-  inventory = {
-    environment = "dev"
-  }
-
-  auth = {
+environments = {
+  payments-dev = {
+    team        = "payments"
     environment = "dev"
   }
 }
