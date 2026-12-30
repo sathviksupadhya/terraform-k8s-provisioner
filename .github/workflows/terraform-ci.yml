@@ -74,6 +74,9 @@ jobs:
 
           terraform state list
           terraform output
+        
+      - name: Run Kubernetes enforcement tests
+        run: python3 tests/test_enforcement.py
 
       - name: Verify no configuration drift
         run: |
