@@ -78,6 +78,20 @@ jobs:
       - name: Run Kubernetes enforcement tests
         run: python3 tests/test_enforcement.py
 
+
+      - name: Run network isolation tests
+        run: |
+          kind version
+          kubectl get daemonsets -n kube-system
+          python3 tests/test_network.py
+
+      - name: Verify no configuration drift
+        run: |
+          terraform plan \
+            -input=false \
+            -no-color \
+            -detailed-exitcode
+
       - name: Verify no configuration drift
         run: |
           terraform plan \
