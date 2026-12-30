@@ -1,0 +1,73 @@
+name: Request Kubernetes Environment
+description: Request a new Kubernetes environment  for your team
+title: "[Environment Request] "
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit the resource requirements for your environment.
+        Requests are reviewed before provisioning.
+        Do not include credentials or confidential information.
+
+  - type: input
+    id: team
+    attributes:
+      label: Team name
+      description: Use lowercase letters, numbers and hyphens.
+      placeholder: inventory
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - dev
+        - qa
+        - uat
+    validations:
+      required: true
+
+  - type: input
+    id: cpu_millicores
+    attributes:
+      label: CPU quota (millicores)
+      description: Minimum 500. For example, 1000 equals one CPU core.
+      placeholder: "1000"
+    validations:
+      required: true
+
+  - type: input
+    id: memory_mib
+    attributes:
+      label: Memory quota (MiB)
+      description: Minimum 256. For example, 1024 equals 1 GiB.
+      placeholder: "1024"
+    validations:
+      required: true
+
+  - type: input
+    id: max_pods
+    attributes:
+      label: Maximum pods
+      placeholder: "5"
+    validations:
+      required: true
+
+  - type: textarea
+    id: justification
+    attributes:
+      label: Business justification
+      description: Explain why this environment is required.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I understand that provisioning requires approval.
+          required: true
