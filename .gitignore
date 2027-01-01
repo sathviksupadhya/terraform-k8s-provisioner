@@ -47,3 +47,17 @@ terraform.rc
 
 # Approved environment inventory
 !/terraform.tfvars.json
+
+# Local Terraform deployment configuration
+*.tfvars.json
+*.tfbackend
+*.tfplan
+
+# Approved Kubernetes environment inventory
+!/terraform.tfvars.json
+
+# SSH credentials
+*.pem
+*.key
+id_rsa
+id_ed25519
